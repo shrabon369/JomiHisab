@@ -1,0 +1,2142 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#2563EB">
+    <title>Jomi Hisab</title>
+    <style>
+        /* =========================================================
+           1. CSS Reset & Design Tokens (100% Offline, No External Fonts)
+           ========================================================= */
+        :root {
+            --bg-body: #E2E8F0;
+            --bg-app: #F8FAFC;
+            --bg-surface: #FFFFFF;
+            --text-primary: #0F172A;
+            --text-secondary: #475569;
+            --text-muted: #64748B;
+            --primary: #2563EB;
+            --primary-dark: #1D4ED8;
+            --primary-light: #EFF6FF;
+            --primary-border: #BFDBFE;
+            --border: #E2E8F0;
+            --danger: #DC2626;
+            --danger-bg: #FEF2F2;
+            --danger-border: #FECACA;
+            --success: #059669;
+            --success-bg: #ECFDF5;
+            --radius-sm: 10px;
+            --radius-md: 14px;
+            --radius-lg: 18px;
+            --radius-pill: 9999px;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
+            --shadow-app: 0 12px 40px rgba(15, 23, 42, 0.14);
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", "Hind Siliguri", "Kalpurush", "SolaimanLipi", Arial, sans-serif;
+            --header-h: 62px;
+            --nav-h: 68px;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-sans);
+            background-color: var(--bg-app);
+            color: var(--text-primary);
+            font-size: 15px;
+            line-height: 1.45;
+            min-height: 100%;
+            overflow-x: hidden;
+        }
+
+        /* =========================================================
+           2. Native Android App Shell Layout
+           ========================================================= */
+        .app-shell {
+            width: 100%;
+            max-width: 100%;
+            min-height: 100vh;
+            margin: 0 auto;
+            background-color: var(--bg-app);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow-app);
+        }
+
+        /* Fixed Top App Bar */
+        .top-bar {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 100%;
+            height: var(--header-h);
+            background-color: var(--bg-surface);
+            border-bottom: 1px solid var(--border);
+            padding: 0 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 30;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            background: var(--primary);
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 0;
+            line-height: 1.2;
+        }
+
+        .brand-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .kani-pill-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background-color: var(--primary-light);
+            color: var(--primary);
+            border: 1px solid var(--primary-border);
+            border-radius: var(--radius-pill);
+            padding: 7px 12px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            min-height: 36px;
+            transition: background-color 0.15s ease;
+        }
+
+        .kani-pill-btn:active {
+            background-color: #DBEAFE;
+        }
+
+        /* Main Scrollable Content */
+        .app-main {
+            flex: 1;
+            padding: calc(var(--header-h) + 14px) 16px calc(var(--nav-h) + 22px) 16px;
+        }
+
+        .tab-view {
+            display: none;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .tab-view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Fixed Bottom Navigation Bar */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 100%;
+            height: var(--nav-h);
+            background-color: var(--bg-surface);
+            border-top: 1px solid var(--border);
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            z-index: 30;
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        .nav-item {
+            background: none;
+            border: none;
+            font-family: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            color: var(--text-muted);
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            position: relative;
+            transition: color 0.15s ease;
+            min-height: 48px;
+        }
+
+        .nav-item svg {
+            width: 22px;
+            height: 22px;
+            transition: transform 0.15s ease;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        .nav-item.active::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            width: 36px;
+            height: 3px;
+            background-color: var(--primary);
+            border-radius: 0 0 4px 4px;
+        }
+
+        .nav-item.active svg {
+            transform: translateY(-1px);
+        }
+
+        /* =========================================================
+           3. Cards, Controls & Inputs
+           ========================================================= */
+        .card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 14px;
+        }
+
+        .section-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 0 0 4px 0;
+        }
+
+        .section-desc {
+            font-size: 12.5px;
+            color: var(--text-muted);
+            margin: 0 0 12px 0;
+        }
+
+        /* Segmented Control (3 Modes) */
+        .segmented {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            background-color: #F1F5F9;
+            padding: 4px;
+            border-radius: var(--radius-md);
+            gap: 4px;
+            margin-bottom: 14px;
+        }
+
+        .seg-btn {
+            border: none;
+            background: transparent;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            padding: 9px 6px;
+            border-radius: 10px;
+            cursor: pointer;
+            min-height: 40px;
+            transition: all 0.15s ease;
+        }
+
+        .seg-btn.active {
+            background-color: var(--bg-surface);
+            color: var(--primary);
+            box-shadow: var(--shadow-sm);
+            font-weight: 700;
+        }
+
+        /* Unit Toggle Row */
+        .unit-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+            gap: 8px;
+        }
+
+        .unit-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .unit-toggle {
+            display: inline-flex;
+            background-color: #F1F5F9;
+            padding: 3px;
+            border-radius: var(--radius-pill);
+            border: 1px solid var(--border);
+        }
+
+        .unit-pill {
+            border: none;
+            background: transparent;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            padding: 6px 14px;
+            border-radius: var(--radius-pill);
+            cursor: pointer;
+            min-height: 32px;
+            transition: all 0.15s ease;
+        }
+
+        .unit-pill.active {
+            background-color: var(--primary);
+            color: #FFFFFF;
+        }
+
+        /* Interactive SVG Diagram Container */
+        .diagram-box {
+            background-color: #F8FAFC;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 10px;
+            margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .diagram-box svg {
+            width: 100%;
+            max-width: 290px;
+            height: auto;
+            display: block;
+        }
+
+        .svg-edge {
+            stroke: #334155;
+            stroke-width: 2.2;
+            stroke-linecap: round;
+            transition: stroke 0.2s ease, stroke-width 0.2s ease;
+        }
+
+        .svg-edge.diagonal {
+            stroke: #64748B;
+            stroke-dasharray: 6, 4;
+        }
+
+        .svg-edge.highlight {
+            stroke: var(--primary) !important;
+            stroke-width: 4 !important;
+        }
+
+        .svg-label {
+            font-size: 12px;
+            font-weight: 700;
+            fill: #334155;
+            transition: fill 0.2s ease;
+        }
+
+        .svg-label.highlight {
+            fill: var(--primary) !important;
+        }
+
+        .diagram-hint {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            margin-top: 6px;
+            text-align: center;
+        }
+
+        /* Input Grid */
+        .input-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .input-group.full-span {
+            grid-column: 1 / -1;
+            background-color: var(--primary-light);
+            border: 1px solid var(--primary-border);
+            padding: 12px;
+            border-radius: var(--radius-md);
+        }
+
+        .input-label {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .input-group.full-span .input-label {
+            color: var(--primary-dark);
+        }
+
+        .ft-in-pair {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            min-height: 44px;
+            padding: 10px 11px;
+            border: 1.5px solid #CBD5E1;
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-size: 14.5px;
+            font-weight: 600;
+            color: var(--text-primary);
+            background-color: #FFFFFF;
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .form-input::placeholder {
+            color: #94A3B8;
+            font-weight: 400;
+            font-size: 13px;
+        }
+
+        .form-input:focus, .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+        }
+
+        /* Error Alert */
+        .error-alert {
+            display: none;
+            margin-top: 14px;
+            padding: 12px;
+            border-radius: var(--radius-md);
+            background-color: var(--danger-bg);
+            border: 1px solid var(--danger-border);
+            color: var(--danger);
+            font-size: 13px;
+            font-weight: 600;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .error-alert.show {
+            display: flex;
+        }
+
+        .error-alert svg {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        /* Action Buttons */
+        .btn-row {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .btn {
+            min-height: 46px;
+            padding: 10px 16px;
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 14.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: none;
+            transition: all 0.15s ease;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: #FFFFFF;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
+        }
+
+        .btn-primary:active {
+            background-color: var(--primary-dark);
+            transform: scale(0.99);
+        }
+
+        .btn-secondary {
+            background-color: #FFFFFF;
+            color: var(--text-secondary);
+            border: 1.5px solid #CBD5E1;
+        }
+
+        .btn-secondary:active {
+            background-color: #F1F5F9;
+        }
+
+        .btn-soft {
+            background-color: var(--primary-light);
+            color: var(--primary);
+            border: 1px solid var(--primary-border);
+            min-height: 44px;
+            font-size: 13.5px;
+        }
+
+        .btn-soft:active {
+            background-color: #DBEAFE;
+        }
+
+        /* =========================================================
+           4. Professional Result Card
+           ========================================================= */
+        .result-card {
+            display: none;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 14px;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .result-card.show {
+            display: block;
+        }
+
+        .result-hero {
+            background-color: var(--primary);
+            color: #FFFFFF;
+            padding: 18px 16px;
+        }
+
+        .result-badge-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+
+        .result-rule-tag {
+            font-size: 12px;
+            color: #DBEAFE;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background-color: rgba(255, 255, 255, 0.18);
+            padding: 3px 9px;
+            border-radius: var(--radius-pill);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .result-main-val {
+            font-size: 24px;
+            font-weight: 700;
+            line-height: 1.25;
+            margin: 4px 0;
+        }
+
+        .result-sub-val {
+            font-size: 13px;
+            color: #DBEAFE;
+            font-weight: 500;
+        }
+
+        .result-body {
+            padding: 16px;
+        }
+
+        .decimal-highlight {
+            background-color: var(--primary-light);
+            border: 1px solid var(--primary-border);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .decimal-highlight-label {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+
+        .decimal-highlight-val {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .metric-box {
+            background-color: #F8FAFC;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 10px 12px;
+        }
+
+        .metric-label {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .metric-val {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-top: 2px;
+        }
+
+        .result-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        /* =========================================================
+           5. Converter List, History Cards & Guide
+           ========================================================= */
+        .conv-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .conv-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 11px 14px;
+            background-color: #F8FAFC;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+        }
+
+        .conv-row.featured {
+            background-color: var(--primary-light);
+            border-color: var(--primary-border);
+        }
+
+        .conv-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .conv-row.featured .conv-name {
+            color: var(--primary-dark);
+            font-weight: 700;
+        }
+
+        .conv-val {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-align: right;
+        }
+
+        .conv-row.featured .conv-val {
+            color: var(--primary);
+            font-size: 15.5px;
+        }
+
+        /* History Item */
+        .history-card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            margin-bottom: 10px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .history-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .history-name {
+            font-size: 15.5px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .history-date {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .history-pill {
+            font-size: 11px;
+            font-weight: 700;
+            background-color: var(--primary-light);
+            color: var(--primary);
+            padding: 3px 8px;
+            border-radius: var(--radius-pill);
+            white-space: nowrap;
+        }
+
+        .history-main {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .history-meta {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .history-actions {
+            display: flex;
+            gap: 8px;
+            border-top: 1px solid #F1F5F9;
+            padding-top: 10px;
+        }
+
+        .btn-mini {
+            flex: 1;
+            min-height: 38px;
+            border-radius: 9px;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            border: 1px solid var(--border);
+            background-color: #F8FAFC;
+            color: var(--text-primary);
+        }
+
+        .btn-mini.danger {
+            color: var(--danger);
+            background-color: var(--danger-bg);
+            border-color: var(--danger-border);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 44px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background-color: #F1F5F9;
+            color: #94A3B8;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+        }
+
+        /* Guide Table & Tips */
+        .guide-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .guide-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 9px 12px;
+            background-color: #F8FAFC;
+            border-radius: 9px;
+            border: 1px solid #F1F5F9;
+            font-size: 13.5px;
+        }
+
+        .guide-row strong {
+            color: var(--text-primary);
+        }
+
+        .tip-item {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            padding: 10px 0;
+            border-bottom: 1px solid #F1F5F9;
+        }
+
+        .tip-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .tip-num {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            color: #FFFFFF;
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .tip-text {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .tip-text strong {
+            color: var(--text-primary);
+        }
+
+        /* =========================================================
+           6. Modals & Toast Notification
+           ========================================================= */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(15, 23, 42, 0.52);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 50;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+            animation: fadeIn 0.15s ease;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 380px;
+            background-color: var(--bg-surface);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+        }
+
+        .modal-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 0 0 6px 0;
+        }
+
+        .modal-sub {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin: 0 0 14px 0;
+        }
+
+        .rule-option {
+            width: 100%;
+            text-align: left;
+            padding: 12px 14px;
+            border-radius: var(--radius-md);
+            border: 1.5px solid var(--border);
+            background-color: #FFFFFF;
+            font-family: inherit;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            min-height: 48px;
+            transition: all 0.15s ease;
+        }
+
+        .rule-option.selected {
+            border-color: var(--primary);
+            background-color: var(--primary-light);
+        }
+
+        .rule-opt-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: block;
+        }
+
+        .rule-opt-sub {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            display: block;
+        }
+
+        .custom-rule-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: calc(var(--nav-h) + 16px);
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background-color: #0F172A;
+            color: #FFFFFF;
+            padding: 10px 18px;
+            border-radius: var(--radius-pill);
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.22s ease;
+            z-index: 60;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+
+    <!-- ==================== FIXED TOP APP BAR ==================== -->
+    <header class="top-bar">
+        <div class="brand">
+            <img src="logo.png" alt="Jomi Hisab" style="width:38px; height:38px; border-radius:11px; object-fit:cover; flex-shrink:0; border:1px solid var(--border);">
+            <div>
+                <h1 class="brand-title">Jomi Hisab</h1>
+                <p class="brand-sub">Developed by Raz Ahamed</p>
+            </div>
+        </div>
+
+        <button type="button" id="openRuleModalBtn" class="kani-pill-btn" aria-label="কানি হিসাব পরিবর্তন করুন">
+            <span id="headerRuleText">৩০ শতক = ১ কানি</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+        </button>
+    </header>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <main class="app-main">
+
+        <!-- ==================== TAB 1: MEASURE (মাপুন) ==================== -->
+        <section id="view-measure" class="tab-view active">
+            <div class="card">
+                <!-- 3-Mode Segmented Control -->
+                <div class="segmented" role="tablist">
+                    <button type="button" class="seg-btn active" data-mode="diagonal">কর্ণসহ (নিখুঁত)</button>
+                    <button type="button" class="seg-btn" data-mode="average">সহজ গড়</button>
+                    <button type="button" class="seg-btn" data-mode="triangle">ত্রিভুজ</button>
+                </div>
+
+                <!-- Unit Toggle Pill -->
+                <div class="unit-row">
+                    <span class="unit-label">পরিমাপের একক:</span>
+                    <div class="unit-toggle">
+                        <button type="button" id="btnUnitFtIn" class="unit-pill active">ফুট-ইঞ্চি</button>
+                        <button type="button" id="btnUnitMeter" class="unit-pill">মিটার</button>
+                    </div>
+                </div>
+
+                <!-- Interactive SVG Diagram -->
+                <div class="diagram-box">
+                    <!-- SVG 1: Quadrilateral with Diagonal -->
+                    <svg id="svg-diagonal" viewBox="0 0 300 148" aria-label="কর্ণসহ জমির নকশা">
+                        <polygon points="48,26 248,34 264,120 34,112" fill="#EFF6FF" stroke="none"/>
+                        <!-- Edges -->
+                        <line id="edge-diag-a" class="svg-edge" x1="48" y1="26" x2="248" y2="34"/>
+                        <line id="edge-diag-b" class="svg-edge" x1="248" y1="34" x2="264" y2="120"/>
+                        <line id="edge-diag-c" class="svg-edge" x1="264" y1="120" x2="34" y2="112"/>
+                        <line id="edge-diag-d" class="svg-edge" x1="34" y1="112" x2="48" y2="26"/>
+                        <line id="edge-diag-e" class="svg-edge diagonal" x1="48" y1="26" x2="264" y2="120"/>
+                        <!-- Corners -->
+                        <circle cx="48" cy="26" r="3.5" fill="#2563EB"/>
+                        <circle cx="248" cy="34" r="3.5" fill="#334155"/>
+                        <circle cx="264" cy="120" r="3.5" fill="#2563EB"/>
+                        <circle cx="34" cy="112" r="3.5" fill="#334155"/>
+                        <!-- Labels -->
+                        <text id="lbl-diag-a" class="svg-label" x="148" y="18" text-anchor="middle">উত্তর (a)</text>
+                        <text id="lbl-diag-b" class="svg-label" x="276" y="79" text-anchor="middle">পূর্ব (b)</text>
+                        <text id="lbl-diag-c" class="svg-label" x="149" y="138" text-anchor="middle">দক্ষিণ (c)</text>
+                        <text id="lbl-diag-d" class="svg-label" x="18" y="73" text-anchor="middle">পশ্চিম</text>
+                        <text id="lbl-diag-e" class="svg-label" x="155" y="68" text-anchor="middle">কর্ণ (e)</text>
+                    </svg>
+
+                    <!-- SVG 2: Quadrilateral (Average) -->
+                    <svg id="svg-average" class="hidden" viewBox="0 0 300 148" aria-label="চারকোনা জমির নকশা">
+                        <polygon points="48,26 252,26 252,118 48,118" fill="#EFF6FF" stroke="none"/>
+                        <line id="edge-avg-n" class="svg-edge" x1="48" y1="26" x2="252" y2="26"/>
+                        <line id="edge-avg-e" class="svg-edge" x1="252" y1="26" x2="252" y2="118"/>
+                        <line id="edge-avg-s" class="svg-edge" x1="252" y1="118" x2="48" y2="118"/>
+                        <line id="edge-avg-w" class="svg-edge" x1="48" y1="118" x2="48" y2="26"/>
+                        <text id="lbl-avg-n" class="svg-label" x="150" y="18" text-anchor="middle">উত্তর</text>
+                        <text id="lbl-avg-e" class="svg-label" x="275" y="76" text-anchor="middle">পূর্ব</text>
+                        <text id="lbl-avg-s" class="svg-label" x="150" y="137" text-anchor="middle">দক্ষিণ</text>
+                        <text id="lbl-avg-w" class="svg-label" x="24" y="76" text-anchor="middle">পশ্চিম</text>
+                    </svg>
+
+                    <!-- SVG 3: Triangle -->
+                    <svg id="svg-triangle" class="hidden" viewBox="0 0 300 148" aria-label="ত্রিভুজ জমির নকশা">
+                        <polygon points="150,20 262,120 38,120" fill="#EFF6FF" stroke="none"/>
+                        <line id="edge-tri-a" class="svg-edge" x1="150" y1="20" x2="38" y2="120"/>
+                        <line id="edge-tri-b" class="svg-edge" x1="150" y1="20" x2="262" y2="120"/>
+                        <line id="edge-tri-c" class="svg-edge" x1="38" y1="120" x2="262" y2="120"/>
+                        <text id="lbl-tri-a" class="svg-label" x="78" y="64" text-anchor="middle">১ম বাহু</text>
+                        <text id="lbl-tri-b" class="svg-label" x="224" y="64" text-anchor="middle">২য় বাহু</text>
+                        <text id="lbl-tri-c" class="svg-label" x="150" y="139" text-anchor="middle">৩য় বাহু</text>
+                    </svg>
+
+                    <div id="diagramHint" class="diagram-hint">যেকোনো ঘরে ট্যাপ করলে নকশায় সেই পাশ নীল রঙে হাইলাইট হবে</div>
+                </div>
+
+                <!-- MODE 1 INPUTS: Diagonal -->
+                <div id="inputs-diagonal" class="input-grid">
+                    <div class="input-group">
+                        <label class="input-label">উত্তর পাশ (a)</label>
+                        <div class="ft-in-pair unit-ft-in">
+                            <input type="number" inputmode="decimal" step="any" min="0" id="diag_a_ft" data-hl="diag-a" class="form-input" placeholder="ফুট">
+                            <input type="number" inputmode="decimal" step="any" min="0" id="diag_a_in" data-hl="diag-a" class="form-input" placeholder="ইঞ্চি">
+                        </div>
+                        <input type="number" inputmode="decimal" step="any" min="0" id="diag_a_m" data-hl="diag-a" class="form-input unit-meter hidden" placeholder="মিটার">
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">পূর্ব পাশ (b)</label>
+                        <div class="ft-in-pair unit-ft-in">
+                            <input type="number" inputmode="decimal" step="any" min="0" id="diag_b_ft" data-hl="diag-b" class="form-input" placeholder="ফুট">
+                            <input type="number" inputmode="decimal" step="any" min="0" id="diag_b_in" data-hl="diag-b" class="form-input" placeholder="ইঞ্চি">
+                        </div>
+                        <input type="number" inputmode="decimal" step="any" min="0" id="diag_b_m" data-hl="diag-b" class="form-input unit-meter hidden" placeholder="মিটার">
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">দক্ষিণ পাশ (c)</label>
+                        <div class="ft-in-pair unit-ft-in">
+                            <input type="number" inputmode="decimal" step="any" min="0" id="diag_c_ft" data-hl="diag-c" class="form-input" placeholder="ফুট">
+                            <input type="number" inputmode="decimal" step="any" min="0" id="diag_c_in" data-hl="diag-c" class="form-input" placeholder="ইঞ্চি">
+                        </div>
+                        <input type="number" inputmode="decimal" step="any" min="0" id="diag_c_m" data-hl="diag-c" class="form-input unit-meter hidden" placeholder="মিটার">
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">পশ্চিম পাশ (d)</label>
+                        <div class="ft-in-pair unit-ft-in">
+                            <input type="number" inputmode="decimal" step="any" min="0" id="diag_d_ft" data-hl="diag-d" class="form-input" placeholder="ফুট">
+                            <input type="number" inputmode="decimal" step="any" min="0" id="diag_d_in" data-hl="diag-d" class="form-input" placeholder="ইঞ্চি">
+                        </div>
+                        <input type="number" inputmode="decimal" step="any" min="0" id="diag_d_m" data-hl="diag-d" class="form-input unit-meter hidden" placeholder="মিটার">
+                    </div>
+
+                    <div class="input-group full-span">
+                        <label class="input-label">কর্ণ / কোনাকুনি মাপ (e)</label>
+                        <div class="ft-in-pair unit-ft-in">
+                            <input type="number" inputmode="decimal" step="any" min="0" id="diag_e_ft" data-hl="diag-e" class="form-input" placeholder="ফুট">
+                            <input type="number" inputmode="decimal" step="any" min="0" id="diag_e_in" data-hl="diag-e" class="form-input" placeholder="ইঞ্চি">
+                        </div>
+                        <input type="number" inputmode="decimal" step="any" min="0" id="diag_e_m" data-hl="diag-e" class="form-input unit-meter hidden" placeholder="মিটার">
+                    </div>
+                </div>
+
+                <!-- MODE 2 INPUTS: Average -->
+                <div id="inputs-average" class="input-grid hidden">
+                    <div class="input-group">
+                        <label class="input-label">উত্তর পাশ</label>
+                        <div class="ft-in-pair unit-ft-in">
+                            <input type="number" inputmode="decimal" step="any" min="0" id="avg_n_ft" data-hl="avg-n" class="form-input" placeholder="ফুট">
+                            <input type="number" inputmode="decimal" step="any" min="0" id="avg_n_in" data-hl="avg-n" class="form-input" placeholder="ইঞ্চি">
+                        </div>
+                        <input type="number" inputmode="decimal" step="any" min="0" id="avg_n_m" data-hl="avg-n" class="form-input unit-meter hidden" placeholder="মিটার">
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">দক্ষিণ পাশ</label>
+                        <div class="ft-in-pair unit-ft-in">
+                            <input type="number" inputmode="decimal" step="any" min="0" id="avg_s_ft" data-hl="avg-s" class="form-input" placeholder="ফুট">
+                            <input type="number" inputmode="decimal" step="any" min="0" id="avg_s_in" data-hl="avg-s" class="form-input" placeholder="ইঞ্চি">
+                        </div>
+                        <input type="number" inputmode="decimal" step="any" min="0" id="avg_s_m" data-hl="avg-s" class="form-input unit-meter hidden" placeholder="মিটার">
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">পূর্ব পাশ</label>
+                        <div class="ft-in-pair unit-ft-in">
+                            <input type="number" inputmode="decimal" step="any" min="0" id="avg_e_ft" data-hl="avg-e" class="form-input" placeholder="ফুট">
+                            <input type="number" inputmode="decimal" step="any" min="0" id="avg_e_in" data-hl="avg-e" class="form-input" placeholder="ইঞ্চি">
+                        </div>
+                        <input type="number" inputmode="decimal" step="any" min="0" id="avg_e_m" data-hl="avg-e" class="form-input unit-meter hidden" placeholder="মিটার">
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">পশ্চিম পাশ</label>
+                        <div class="ft-in-pair unit-ft-in">
+                            <input type="number" inputmode="decimal" step="any" min="0" id="avg_w_ft" data-hl="avg-w" class="form-input" placeholder="ফুট">
+                            <input type="number" inputmode="decimal" step="any" min="0" id="avg_w_in" data-hl="avg-w" class="form-input" placeholder="ইঞ্চি">
+                        </div>
+                        <input type="number" inputmode="decimal" step="any" min="0" id="avg_w_m" data-hl="avg-w" class="form-input unit-meter hidden" placeholder="মিটার">
+                    </div>
+                </div>
+
+                <!-- MODE 3 INPUTS: Triangle -->
+                <div id="inputs-triangle" class="input-grid hidden">
+                    <div class="input-group full-span" style="background:#F8FAFC; border-color:#E2E8F0;">
+                        <label class="input-label" style="color:#0F172A;">১ম বাহু</label>
+                        <div class="ft-in-pair unit-ft-in">
+                            <input type="number" inputmode="decimal" step="any" min="0" id="tri_a_ft" data-hl="tri-a" class="form-input" placeholder="ফুট">
+                            <input type="number" inputmode="decimal" step="any" min="0" id="tri_a_in" data-hl="tri-a" class="form-input" placeholder="ইঞ্চি">
+                        </div>
+                        <input type="number" inputmode="decimal" step="any" min="0" id="tri_a_m" data-hl="tri-a" class="form-input unit-meter hidden" placeholder="মিটার">
+                    </div>
+
+                    <div class="input-group full-span" style="background:#F8FAFC; border-color:#E2E8F0;">
+                        <label class="input-label" style="color:#0F172A;">২য় বাহু</label>
+                        <div class="ft-in-pair unit-ft-in">
+                            <input type="number" inputmode="decimal" step="any" min="0" id="tri_b_ft" data-hl="tri-b" class="form-input" placeholder="ফুট">
+                            <input type="number" inputmode="decimal" step="any" min="0" id="tri_b_in" data-hl="tri-b" class="form-input" placeholder="ইঞ্চি">
+                        </div>
+                        <input type="number" inputmode="decimal" step="any" min="0" id="tri_b_m" data-hl="tri-b" class="form-input unit-meter hidden" placeholder="মিটার">
+                    </div>
+
+                    <div class="input-group full-span" style="background:#F8FAFC; border-color:#E2E8F0;">
+                        <label class="input-label" style="color:#0F172A;">৩য় বাহু</label>
+                        <div class="ft-in-pair unit-ft-in">
+                            <input type="number" inputmode="decimal" step="any" min="0" id="tri_c_ft" data-hl="tri-c" class="form-input" placeholder="ফুট">
+                            <input type="number" inputmode="decimal" step="any" min="0" id="tri_c_in" data-hl="tri-c" class="form-input" placeholder="ইঞ্চি">
+                        </div>
+                        <input type="number" inputmode="decimal" step="any" min="0" id="tri_c_m" data-hl="tri-c" class="form-input unit-meter hidden" placeholder="মিটার">
+                    </div>
+                </div>
+
+                <!-- Error Box -->
+                <div id="measureError" class="error-alert" role="alert">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                    <span id="measureErrorText"></span>
+                </div>
+
+                <!-- Calculate & Reset Buttons -->
+                <div class="btn-row">
+                    <button type="button" id="btnCalculate" class="btn btn-primary">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+                            <line x1="8" y1="6" x2="16" y2="6"></line>
+                            <line x1="8" y1="10" x2="8.01" y2="10"></line>
+                            <line x1="12" y1="10" x2="12.01" y2="10"></line>
+                            <line x1="16" y1="10" x2="16.01" y2="10"></line>
+                            <line x1="8" y1="14" x2="8.01" y2="14"></line>
+                            <line x1="12" y1="14" x2="12.01" y2="14"></line>
+                            <line x1="16" y1="14" x2="16" y2="18"></line>
+                            <line x1="8" y1="18" x2="8.01" y2="18"></line>
+                            <line x1="12" y1="18" x2="12.01" y2="18"></line>
+                        </svg>
+                        হিসাব করুন
+                    </button>
+                    <button type="button" id="btnReset" class="btn btn-secondary">রিসেট</button>
+                </div>
+            </div>
+
+            <!-- Professional Result Card -->
+            <div id="resultCard" class="result-card">
+                <div class="result-hero">
+                    <div class="result-badge-row">
+                        <span id="resRuleBadge" class="result-rule-tag">৩০ শতক = ১ কানি</span>
+                        <span class="status-badge">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            সফল হিসাব
+                        </span>
+                    </div>
+                    <div id="resMainKGK" class="result-main-val">০ কানি ০ গন্ডা ০ কড়া</div>
+                    <div id="resSubKG" class="result-sub-val">দশমিকে: ০ কানি • ০ গন্ডা</div>
+                </div>
+
+                <div class="result-body">
+                    <div class="decimal-highlight">
+                        <span class="decimal-highlight-label">মোট শতাংশ (Decimal)</span>
+                        <span id="resDecimal" class="decimal-highlight-val">০</span>
+                    </div>
+
+                    <div class="metrics-grid">
+                        <div class="metric-box">
+                            <div class="metric-label">বর্গফুট (Sq. Ft)</div>
+                            <div id="resSqFt" class="metric-val">০</div>
+                        </div>
+                        <div class="metric-box">
+                            <div class="metric-label">বর্গমিটার (Sq. m)</div>
+                            <div id="resSqM" class="metric-val">০</div>
+                        </div>
+                        <div class="metric-box">
+                            <div class="metric-label">কাঠা (Katha)</div>
+                            <div id="resKatha" class="metric-val">০</div>
+                        </div>
+                        <div class="metric-box">
+                            <div class="metric-label">বিঘা (Bigha)</div>
+                            <div id="resBigha" class="metric-val">০</div>
+                        </div>
+                        <div class="metric-box" style="grid-column: 1 / -1; display:flex; justify-content:space-between; align-items:center;">
+                            <div class="metric-label">একর (Acre)</div>
+                            <div id="resAcre" class="metric-val" style="margin:0;">০</div>
+                        </div>
+                    </div>
+
+                    <div class="result-actions">
+                        <button type="button" id="btnCopyResult" class="btn btn-soft">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                            কপি করুন
+                        </button>
+                        <button type="button" id="btnOpenSaveModal" class="btn btn-primary" style="min-height:44px; font-size:13.5px;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                                <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                                <polyline points="7 3 7 8 15 8"></polyline>
+                            </svg>
+                            সেভ করুন
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: CONVERT (রূপান্তর) ==================== -->
+        <section id="view-convert" class="tab-view">
+            <div class="card">
+                <h2 class="section-title">দ্রুত একক রূপান্তর</h2>
+                <p class="section-desc">গুগল আর্থের বর্গমিটার বা যেকোনো এককের মান লিখলেই সাথে সাথে সব এককে রূপান্তর হবে।</p>
+
+                <div class="input-grid" style="grid-template-columns: 1fr;">
+                    <div class="input-group">
+                        <label for="convInputVal" class="input-label">জমির পরিমাণ লিখুন</label>
+                        <input type="number" inputmode="decimal" step="any" min="0" id="convInputVal" class="form-input" placeholder="যেমন: 2228.71">
+                    </div>
+                    <div class="input-group">
+                        <label for="convInputUnit" class="input-label">একক নির্বাচন করুন</label>
+                        <select id="convInputUnit" class="form-select">
+                            <option value="sqm" selected>বর্গমিটার (m² / Google Earth)</option>
+                            <option value="sqft">বর্গফুট (Sq. Ft)</option>
+                            <option value="decimal">শতাংশ (Decimal)</option>
+                            <option value="kani">কানি (Kani)</option>
+                            <option value="gonda">গন্ডা (Gonda)</option>
+                            <option value="katha">কাঠা (Katha)</option>
+                            <option value="bigha">বিঘা (Bigha)</option>
+                            <option value="acre">একর (Acre)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                    <h3 class="section-title" style="margin:0;">রূপান্তরিত ফলাফল</h3>
+                    <span id="convRuleTag" style="font-size:11.5px; color:var(--primary); font-weight:700;">৩০ শতক = ১ কানি</span>
+                </div>
+                <div class="conv-list">
+                    <div class="conv-row featured">
+                        <span class="conv-name">কানি - গন্ডা - কড়া</span>
+                        <span id="convOutKGK" class="conv-val">০ কানি ০ গন্ডা ০ কড়া</span>
+                    </div>
+                    <div class="conv-row">
+                        <span class="conv-name">শতাংশ (Decimal)</span>
+                        <span id="convOutDecimal" class="conv-val">০</span>
+                    </div>
+                    <div class="conv-row">
+                        <span class="conv-name">মোট কানি (দশমিকে)</span>
+                        <span id="convOutKani" class="conv-val">০</span>
+                    </div>
+                    <div class="conv-row">
+                        <span class="conv-name">মোট গন্ডা (দশমিকে)</span>
+                        <span id="convOutGonda" class="conv-val">০</span>
+                    </div>
+                    <div class="conv-row">
+                        <span class="conv-name">বর্গফুট (Sq. Ft)</span>
+                        <span id="convOutSqFt" class="conv-val">০</span>
+                    </div>
+                    <div class="conv-row">
+                        <span class="conv-name">বর্গমিটার (Sq. m)</span>
+                        <span id="convOutSqM" class="conv-val">০</span>
+                    </div>
+                    <div class="conv-row">
+                        <span class="conv-name">কাঠা (Katha)</span>
+                        <span id="convOutKatha" class="conv-val">০</span>
+                    </div>
+                    <div class="conv-row">
+                        <span class="conv-name">বিঘা (Bigha)</span>
+                        <span id="convOutBigha" class="conv-val">০</span>
+                    </div>
+                    <div class="conv-row">
+                        <span class="conv-name">একর (Acre)</span>
+                        <span id="convOutAcre" class="conv-val">০</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: HISTORY (হিস্ট্রি) ==================== -->
+        <section id="view-history" class="tab-view">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <div>
+                    <h2 class="section-title" style="margin:0;">সেভ করা হিসাব</h2>
+                    <p class="section-desc" style="margin:0;">আপনার ফোনে অফলাইনে সংরক্ষিত জমির তালিকা</p>
+                </div>
+                <span id="historyCountBadge" class="history-pill">০ টি</span>
+            </div>
+            <div id="historyContainer"></div>
+        </section>
+
+        <!-- ==================== TAB 4: FORMULAS & GUIDE (সূত্র) ==================== -->
+        <section id="view-guide" class="tab-view">
+            <div class="card">
+                <h2 class="section-title">আঞ্চলিক হিসাব (<span id="guideRuleTitle">৩০ শতক = ১ কানি</span>)</h2>
+                <p class="section-desc">উপরের কানি বাটন থেকে এলাকার নিয়ম বদলালে নিচের মানগুলোও স্বয়ংক্রিয়ভাবে আপডেট হবে।</p>
+                <div class="guide-list">
+                    <div class="guide-row">
+                        <span><strong>১ কানি</strong> (২০ গন্ডা)</span>
+                        <span id="guideKaniVal" style="color:var(--primary); font-weight:700;">৩০ শতাংশ • ১৩,০৬৮ বর্গফুট</span>
+                    </div>
+                    <div class="guide-row">
+                        <span><strong>১ গন্ডা</strong> (৪ কড়া)</span>
+                        <span id="guideGondaVal" style="font-weight:600;">১.৫ শতাংশ • ৬৫৩.৪ বর্গফুট</span>
+                    </div>
+                    <div class="guide-row">
+                        <span><strong>১ কড়া</strong> (৩ ক্রান্তি)</span>
+                        <span id="guideKoraVal" style="font-weight:600;">০.৩৭৫ শতাংশ • ১৬৩.৩৫ বর্গফুট</span>
+                    </div>
+                    <div class="guide-row">
+                        <span><strong>১ ক্রান্তি</strong> (২০ তিল)</span>
+                        <span id="guideKrantiVal" style="font-weight:600;">০.১২৫ শতাংশ • ৫৪.৪৫ বর্গফুট</span>
+                    </div>
+                    <div class="guide-row">
+                        <span><strong>১৬ কানি</strong></span>
+                        <span style="font-weight:600;">১ দ্রোণ</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="section-title">সরকারি ও প্রচলিত একক</h2>
+                <p class="section-desc">সারা বাংলাদেশে সরকারি দলিল ও খতিয়ানে ব্যবহৃত এককসমূহ:</p>
+                <div class="guide-list">
+                    <div class="guide-row">
+                        <span><strong>১ শতাংশ (Decimal)</strong></span>
+                        <span>৪৩৫.৬ বর্গফুট / ৪০.৪৭ বর্গমিটার</span>
+                    </div>
+                    <div class="guide-row">
+                        <span><strong>১ কাঠা</strong></span>
+                        <span>১.৬৫ শতাংশ / ৭২০ বর্গফুট</span>
+                    </div>
+                    <div class="guide-row">
+                        <span><strong>১ বিঘা</strong></span>
+                        <span>২০ কাঠা / ৩৩ শতাংশ</span>
+                    </div>
+                    <div class="guide-row">
+                        <span><strong>১ একর</strong></span>
+                        <span>১০০ শতাংশ / ৩.০৩ বিঘা</span>
+                    </div>
+                    <div class="guide-row">
+                        <span><strong>১ হেক্টর</strong></span>
+                        <span>২.৪৭ একর / ২৪৭.১ শতাংশ</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="section-title">ফিতা দিয়ে নিখুঁতভাবে মাপার ৩টি জরুরি টিপস</h2>
+                <div class="tip-item">
+                    <div class="tip-num">১</div>
+                    <div class="tip-text"><strong>খুঁটি পুঁতে টানটান করে মাপুন:</strong> জমির প্রতিটি কোনায় ছোট কাঠি পুঁতে নিন এবং দুজন মিলে ফিতা একদম টানটান ও সোজা করে ধরে মাপ নিন, যাতে মাঝখানে ঝুলে না পড়ে।</div>
+                </div>
+                <div class="tip-item">
+                    <div class="tip-num">২</div>
+                    <div class="tip-text"><strong>বাঁকা জমিতে অবশ্যই কর্ণ মাপুন:</strong> জমি সামান্য বাঁকা হলে শুধু চারপাশের গড় করলে মাপ ভুল আসে। এক কোনা থেকে বিপরীত কোনায় একটি কর্ণ (Diagonal) মেপে "কর্ণসহ (নিখুঁত)" মোডে হিসাব করুন।</div>
+                </div>
+                <div class="tip-item">
+                    <div class="tip-num">৩</div>
+                    <div class="tip-text"><strong>ইঞ্চি বাদ দেবেন না:</strong> ফিতায় ফুটের সাথে ইঞ্চি থাকলে সেটিও আলাদা ঘরে বসান, এতে বড় জমিতে শতাংশের হিসাব একদম চুলচেরা ও নির্ভুল আসবে।</div>
+                </div>
+            </div>
+
+            <div class="card" style="text-align:center; background:var(--primary-light); border-color:var(--primary-border);">
+                <div style="font-size:15px; font-weight:700; color:var(--primary-dark);">Jomi Hisab</div>
+                <div style="font-size:12.5px; color:var(--text-secondary); margin-top:2px;">Developed by Raz Ahamed • ১০০% অফলাইন অ্যাপ</div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== FIXED BOTTOM NAVIGATION ==================== -->
+    <nav class="bottom-nav" aria-label="প্রধান মেনু">
+        <button type="button" class="nav-item active" data-target="measure">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"></path>
+                <path d="m14.5 12.5 2-2"></path><path d="m11.5 9.5 2-2"></path><path d="m8.5 6.5 2-2"></path><path d="m17.5 15.5 2-2"></path>
+            </svg>
+            <span>মাপুন</span>
+        </button>
+
+        <button type="button" class="nav-item" data-target="convert">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="17 1 21 5 17 9"></polyline>
+                <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                <polyline points="7 23 3 19 7 15"></polyline>
+                <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+            </svg>
+            <span>রূপান্তর</span>
+        </button>
+
+        <button type="button" class="nav-item" data-target="history">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <span>হিস্ট্রি</span>
+        </button>
+
+        <button type="button" class="nav-item" data-target="guide">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+            <span>সূত্র</span>
+        </button>
+    </nav>
+
+</div>
+
+<!-- ==================== MODAL 1: KANI RULE SELECTOR ==================== -->
+<div id="ruleModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+        <h3 class="modal-title">এলাকার কানি হিসাব নির্বাচন করুন</h3>
+        <p class="modal-sub">আপনার এলাকায় কত শতাংশে ১ কানি ধরা হয় তা বেছে নিন:</p>
+
+        <button type="button" class="rule-option" data-rule="30">
+            <div>
+                <span class="rule-opt-title">৩০ শতাংশে ১ কানি</span>
+                <span class="rule-opt-sub">১ গন্ডা = ১.৫ শতাংশ (নরসিংদী ও আশেপাশের অঞ্চল)</span>
+            </div>
+            <svg class="rule-check hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </button>
+
+        <button type="button" class="rule-option" data-rule="40">
+            <div>
+                <span class="rule-opt-title">৪০ শতাংশে ১ কানি (সাধারণ)</span>
+                <span class="rule-opt-sub">১ গন্ডা = ২ শতাংশ (চট্টগ্রাম, কুমিল্লা, নোয়াখালী)</span>
+            </div>
+            <svg class="rule-check hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </button>
+
+        <button type="button" class="rule-option" data-rule="120">
+            <div>
+                <span class="rule-opt-title">১২০ শতাংশে ১ কানি (শাহী)</span>
+                <span class="rule-opt-sub">১ গন্ডা = ৬ শতাংশ (কিছু বিশেষ অঞ্চল)</span>
+            </div>
+            <svg class="rule-check hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </button>
+
+        <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
+            <label for="customKaniInput" class="input-label">কাস্টম শতাংশ (নিজের মতো সেট করুন)</label>
+            <div class="custom-rule-row">
+                <input type="number" inputmode="decimal" step="any" min="1" id="customKaniInput" class="form-input" placeholder="যেমন: 30 বা 80">
+                <button type="button" id="btnApplyCustomRule" class="btn btn-primary" style="min-height:44px; padding:0 16px;">সেট</button>
+            </div>
+        </div>
+
+        <button type="button" id="btnCloseRuleModal" class="btn btn-secondary" style="width:100%; margin-top:12px; min-height:42px;">বন্ধ করুন</button>
+    </div>
+</div>
+
+<!-- ==================== MODAL 2: SAVE MEASUREMENT ==================== -->
+<div id="saveModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+        <h3 class="modal-title">হিসাবটি সেভ করুন</h3>
+        <p class="modal-sub">জমির একটি নাম লিখুন যাতে পরে সহজে খুঁজে পান:</p>
+        <input type="text" id="plotNameInput" class="form-input" placeholder="যেমন: উত্তরের জমি, বাড়ির ভিটা..." maxlength="50">
+        <div class="btn-row" style="grid-template-columns: 1fr 1fr; margin-top:14px;">
+            <button type="button" id="btnCancelSave" class="btn btn-secondary" style="min-height:44px;">বাতিল</button>
+            <button type="button" id="btnConfirmSave" class="btn btn-primary" style="min-height:44px;">সেভ করুন</button>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== TOAST NOTIFICATION ==================== -->
+<div id="toast" class="toast" role="status" aria-live="polite">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+    <span id="toastText">কপি করা হয়েছে!</span>
+</div>
+
+<!-- ==================== INLINE JAVASCRIPT (100% OFFLINE) ==================== -->
+<script>
+(function () {
+    'use strict';
+
+    // Core Math Constants
+    const SQFT_PER_DECIMAL = 435.6;
+    const SQFT_PER_SQM = 10.763910417;
+    const FT_PER_METER = 3.280839895;
+    const DECIMAL_PER_KATHA = 1.65;
+    const DECIMAL_PER_BIGHA = 33;
+    const DECIMAL_PER_ACRE = 100;
+
+    // Storage Keys
+    const STORAGE_RULE_KEY = 'jomi_pro_kani_rule';
+    const STORAGE_HISTORY_KEY = 'jomi_pro_history';
+
+    // App State
+    let kaniRule = parseFloat(localStorage.getItem(STORAGE_RULE_KEY)) || 30;
+    let activeMode = 'diagonal'; // 'diagonal' | 'average' | 'triangle'
+    let activeUnit = 'ft_in';    // 'ft_in' | 'meter'
+    let lastSqFt = null;
+    let lastCopyText = '';
+    let toastTimer = null;
+
+    // Helper: Convert digits to Bengali
+    function toBn(val) {
+        const map = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+        return String(val).replace(/\d/g, d => map[d]);
+    }
+
+    // Helper: Format number with commas in Bengali
+    function fmtBn(num, decimals = 2) {
+        if (!isFinite(num)) return '০';
+        const fixed = Number(num.toFixed(decimals));
+        const str = fixed.toLocaleString('en-US', {
+            minimumFractionDigits: 0,
+            maximumFractionDigits: decimals
+        });
+        return toBn(str);
+    }
+
+    // Helper: Toast Notification
+    function showToast(msg) {
+        const toast = document.getElementById('toast');
+        document.getElementById('toastText').textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    // Helper: Copy text using execCommand (reliable in Android WebView & iframes)
+    function copyToClipboard(text) {
+        if (window.AndroidBridge && typeof window.AndroidBridge.copyText === 'function') {
+            window.AndroidBridge.copyText(text);
+            showToast('ফলাফল কপি হয়েছে!');
+            return;
+        }
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+            document.execCommand('copy');
+            showToast('ফলাফল কপি হয়েছে!');
+        } catch (e) {
+            showToast('কপি করতে সমস্যা হয়েছে');
+        }
+        document.body.removeChild(ta);
+    }
+
+    // Native Android Back Button handler
+    window.handleAndroidBack = function() {
+        const rModal = document.getElementById('ruleModal');
+        const sModal = document.getElementById('saveModal');
+        if (rModal && rModal.classList.contains('open')) {
+            rModal.classList.remove('open');
+            return true;
+        }
+        if (sModal && sModal.classList.contains('open')) {
+            sModal.classList.remove('open');
+            return true;
+        }
+        const measureTab = document.getElementById('view-measure');
+        if (measureTab && !measureTab.classList.contains('active')) {
+            const firstBtn = document.querySelector('.nav-item[data-target="measure"]');
+            if (firstBtn) firstBtn.click();
+            return true;
+        }
+        return false;
+    };
+
+    // Helper: Compute Kani-Gonda-Kora Breakdown from Decimal
+    function computeKGK(decimal, rule) {
+        const gondaDec = rule / 20;
+        const koraDec = gondaDec / 4;
+
+        let kani = Math.floor(decimal / rule);
+        let remKani = decimal - (kani * rule);
+        let gonda = Math.floor(remKani / gondaDec);
+        let remGonda = remKani - (gonda * gondaDec);
+        let kora = remGonda / koraDec;
+
+        // Round edge case: if kora rounds to 4.00
+        if (Number(kora.toFixed(2)) >= 4) {
+            kora = 0;
+            gonda += 1;
+            if (gonda >= 20) {
+                gonda = 0;
+                kani += 1;
+            }
+        }
+
+        const parts = [];
+        if (kani > 0) parts.push(`${toBn(kani)} কানি`);
+        if (gonda > 0 || kani > 0) parts.push(`${toBn(gonda)} গন্ডা`);
+        if (kora > 0.005 || parts.length === 0) parts.push(`${fmtBn(kora, 2)} কড়া`);
+
+        return {
+            text: parts.join(' '),
+            totalKani: decimal / rule,
+            totalGonda: decimal / gondaDec
+        };
+    }
+
+    // =========================================================
+    // 1. Bottom Navigation Tab Switching
+    // =========================================================
+    const navItems = document.querySelectorAll('.nav-item');
+    const tabViews = document.querySelectorAll('.tab-view');
+
+    navItems.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const target = btn.dataset.target;
+            navItems.forEach(b => b.classList.toggle('active', b === btn));
+            tabViews.forEach(v => v.classList.toggle('active', v.id === `view-${target}`));
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (target === 'history') renderHistory();
+        });
+    });
+
+    // =========================================================
+    // 2. Kani Rule Modal & Global Sync
+    // =========================================================
+    const ruleModal = document.getElementById('ruleModal');
+    const headerRuleText = document.getElementById('headerRuleText');
+    const ruleOptions = document.querySelectorAll('.rule-option');
+    const customKaniInput = document.getElementById('customKaniInput');
+
+    function updateAllRuleUI() {
+        const label = `${fmtBn(kaniRule, 2)} শতক = ১ কানি`;
+        headerRuleText.textContent = label;
+        document.getElementById('convRuleTag').textContent = label;
+        document.getElementById('guideRuleTitle').textContent = label;
+
+        // Update Guide Tab dynamically
+        const gondaDec = kaniRule / 20;
+        const koraDec = gondaDec / 4;
+        const krantiDec = koraDec / 3;
+
+        document.getElementById('guideKaniVal').textContent = `${fmtBn(kaniRule, 2)} শতাংশ • ${fmtBn(kaniRule * SQFT_PER_DECIMAL, 2)} বর্গফুট`;
+        document.getElementById('guideGondaVal').textContent = `${fmtBn(gondaDec, 3)} শতাংশ • ${fmtBn(gondaDec * SQFT_PER_DECIMAL, 2)} বর্গফুট`;
+        document.getElementById('guideKoraVal').textContent = `${fmtBn(koraDec, 4)} শতাংশ • ${fmtBn(koraDec * SQFT_PER_DECIMAL, 2)} বর্গফুট`;
+        document.getElementById('guideKrantiVal').textContent = `${fmtBn(krantiDec, 4)} শতাংশ • ${fmtBn(krantiDec * SQFT_PER_DECIMAL, 2)} বর্গফুট`;
+
+        // Update Modal Checkmarks
+        ruleOptions.forEach(opt => {
+            const val = parseFloat(opt.dataset.rule);
+            const isSel = Math.abs(val - kaniRule) < 0.0001;
+            opt.classList.toggle('selected', isSel);
+            opt.querySelector('.rule-check').classList.toggle('hidden', !isSel);
+        });
+
+        // Recalculate active results if present
+        if (lastSqFt !== null) renderMeasureResult(lastSqFt);
+        runConverter();
+    }
+
+    function setKaniRule(newRule) {
+        if (!isFinite(newRule) || newRule <= 0) return;
+        kaniRule = newRule;
+        localStorage.setItem(STORAGE_RULE_KEY, String(kaniRule));
+        updateAllRuleUI();
+        ruleModal.classList.remove('open');
+        showToast(`${fmtBn(kaniRule, 2)} শতক = ১ কানি সেট হয়েছে`);
+    }
+
+    document.getElementById('openRuleModalBtn').addEventListener('click', () => {
+        customKaniInput.value = '';
+        ruleModal.classList.add('open');
+    });
+
+    document.getElementById('btnCloseRuleModal').addEventListener('click', () => {
+        ruleModal.classList.remove('open');
+    });
+
+    ruleModal.addEventListener('click', e => {
+        if (e.target === ruleModal) ruleModal.classList.remove('open');
+    });
+
+    ruleOptions.forEach(opt => {
+        opt.addEventListener('click', () => setKaniRule(parseFloat(opt.dataset.rule)));
+    });
+
+    document.getElementById('btnApplyCustomRule').addEventListener('click', () => {
+        const val = parseFloat(customKaniInput.value);
+        if (!isFinite(val) || val <= 0) {
+            showToast('সঠিক সংখ্যা লিখুন');
+            return;
+        }
+        setKaniRule(val);
+    });
+
+    // =========================================================
+    // 3. Measure Tab: Mode Switch, Unit Toggle & SVG Highlight
+    // =========================================================
+    const segBtns = document.querySelectorAll('.seg-btn');
+    const measureError = document.getElementById('measureError');
+    const measureErrorText = document.getElementById('measureErrorText');
+    const resultCard = document.getElementById('resultCard');
+
+    function hideMeasureError() {
+        measureError.classList.remove('show');
+    }
+
+    function showMeasureError(msg) {
+        measureErrorText.textContent = msg;
+        measureError.classList.add('show');
+        resultCard.classList.remove('show');
+        lastSqFt = null;
+    }
+
+    segBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            activeMode = btn.dataset.mode;
+            segBtns.forEach(b => b.classList.toggle('active', b === btn));
+
+            // Toggle SVGs
+            document.getElementById('svg-diagonal').classList.toggle('hidden', activeMode !== 'diagonal');
+            document.getElementById('svg-average').classList.toggle('hidden', activeMode !== 'average');
+            document.getElementById('svg-triangle').classList.toggle('hidden', activeMode !== 'triangle');
+
+            // Toggle Input Groups
+            document.getElementById('inputs-diagonal').classList.toggle('hidden', activeMode !== 'diagonal');
+            document.getElementById('inputs-average').classList.toggle('hidden', activeMode !== 'average');
+            document.getElementById('inputs-triangle').classList.toggle('hidden', activeMode !== 'triangle');
+
+            hideMeasureError();
+            resultCard.classList.remove('show');
+            lastSqFt = null;
+        });
+    });
+
+    // Unit Toggle (Feet-Inch vs Meter)
+    const btnUnitFtIn = document.getElementById('btnUnitFtIn');
+    const btnUnitMeter = document.getElementById('btnUnitMeter');
+
+    function setMeasureUnit(unit) {
+        activeUnit = unit;
+        btnUnitFtIn.classList.toggle('active', unit === 'ft_in');
+        btnUnitMeter.classList.toggle('active', unit === 'meter');
+
+        document.querySelectorAll('.unit-ft-in').forEach(el => el.classList.toggle('hidden', unit !== 'ft_in'));
+        document.querySelectorAll('.unit-meter').forEach(el => el.classList.toggle('hidden', unit !== 'meter'));
+    }
+
+    btnUnitFtIn.addEventListener('click', () => setMeasureUnit('ft_in'));
+    btnUnitMeter.addEventListener('click', () => setMeasureUnit('meter'));
+
+    // Dynamic SVG Highlighting on Input Focus
+    function clearSvgHighlight() {
+        document.querySelectorAll('.svg-edge.highlight, .svg-label.highlight').forEach(el => {
+            el.classList.remove('highlight');
+        });
+    }
+
+    document.querySelectorAll('#view-measure input[data-hl]').forEach(inp => {
+        inp.addEventListener('focus', () => {
+            clearSvgHighlight();
+            const key = inp.dataset.hl;
+            const edge = document.getElementById(`edge-${key}`);
+            const lbl = document.getElementById(`lbl-${key}`);
+            if (edge) edge.classList.add('highlight');
+            if (lbl) lbl.classList.add('highlight');
+        });
+        inp.addEventListener('blur', clearSvgHighlight);
+    });
+
+    // Read Side in Feet
+    function readSideFt(prefix) {
+        if (activeUnit === 'ft_in') {
+            const ft = parseFloat(document.getElementById(`${prefix}_ft`).value) || 0;
+            const inch = parseFloat(document.getElementById(`${prefix}_in`).value) || 0;
+            if (ft < 0 || inch < 0) return -1;
+            return ft + (inch / 12);
+        } else {
+            const m = parseFloat(document.getElementById(`${prefix}_m`).value) || 0;
+            if (m < 0) return -1;
+            return m * FT_PER_METER;
+        }
+    }
+
+    // Heron's Formula
+    function heron(a, b, c) {
+        if (a <= 0 || b <= 0 || c <= 0) return null;
+        if (a + b <= c || a + c <= b || b + c <= a) return null;
+        const s = (a + b + c) / 2;
+        const sq = s * (s - a) * (s - b) * (s - c);
+        return sq > 0 ? Math.sqrt(sq) : null;
+    }
+
+    // Render Measure Result Card
+    function renderMeasureResult(sqFt) {
+        hideMeasureError();
+        lastSqFt = sqFt;
+
+        const decimal = sqFt / SQFT_PER_DECIMAL;
+        const sqM = sqFt / SQFT_PER_SQM;
+        const katha = decimal / DECIMAL_PER_KATHA;
+        const bigha = decimal / DECIMAL_PER_BIGHA;
+        const acre = decimal / DECIMAL_PER_ACRE;
+        const kgk = computeKGK(decimal, kaniRule);
+        const ruleLabel = `${fmtBn(kaniRule, 2)} শতক = ১ কানি`;
+
+        document.getElementById('resRuleBadge').textContent = ruleLabel;
+        document.getElementById('resMainKGK').textContent = kgk.text;
+        document.getElementById('resSubKG').textContent = `দশমিকে: ${fmtBn(kgk.totalKani, 3)} কানি  •  ${fmtBn(kgk.totalGonda, 2)} গন্ডা`;
+        document.getElementById('resDecimal').textContent = `${fmtBn(decimal, 2)} শতক`;
+        document.getElementById('resSqFt').textContent = fmtBn(sqFt, 2);
+        document.getElementById('resSqM').textContent = fmtBn(sqM, 2);
+        document.getElementById('resKatha').textContent = fmtBn(katha, 2);
+        document.getElementById('resBigha').textContent = fmtBn(bigha, 3);
+        document.getElementById('resAcre').textContent = fmtBn(acre, 4);
+
+        lastCopyText = [
+            `জমির পরিমাপ (${ruleLabel})`,
+            `মোট জমি: ${kgk.text}`,
+            `শতাংশ: ${fmtBn(decimal, 2)} শতাংশ`,
+            `বর্গফুট: ${fmtBn(sqFt, 2)} বর্গফুট`,
+            `বর্গমিটার: ${fmtBn(sqM, 2)} বর্গমিটার`,
+            `কাঠা: ${fmtBn(katha, 2)} | বিঘা: ${fmtBn(bigha, 3)} | একর: ${fmtBn(acre, 4)}`,
+            `— Jomi Hisab (Developed by Raz Ahamed)`
+        ].join('\n');
+
+        resultCard.classList.add('show');
+    }
+
+    // Calculate Button
+    document.getElementById('btnCalculate').addEventListener('click', () => {
+        if (activeMode === 'diagonal') {
+            const a = readSideFt('diag_a');
+            const b = readSideFt('diag_b');
+            const c = readSideFt('diag_c');
+            const d = readSideFt('diag_d');
+            const e = readSideFt('diag_e');
+
+            if (a <= 0 || b <= 0 || c <= 0 || d <= 0 || e <= 0) {
+                showMeasureError('দয়া করে চারপাশের সব বাহু এবং কর্ণের (e) সঠিক মাপ দিন।');
+                return;
+            }
+            const t1 = heron(a, b, e);
+            const t2 = heron(c, d, e);
+            if (t1 === null || t2 === null) {
+                showMeasureError('কর্ণের (e) মাপটি সঠিক নয়! দেওয়া বাহুগুলোর সাথে এই কর্ণ দিয়ে বৈধ ত্রিভুজ তৈরি হচ্ছে না। অনুগ্রহ করে মাপ যাচাই করুন।');
+                return;
+            }
+            renderMeasureResult(t1 + t2);
+
+        } else if (activeMode === 'average') {
+            const n = readSideFt('avg_n');
+            const s = readSideFt('avg_s');
+            const e = readSideFt('avg_e');
+            const w = readSideFt('avg_w');
+
+            if (n <= 0 || s <= 0 || e <= 0 || w <= 0) {
+                showMeasureError('দয়া করে উত্তর, দক্ষিণ, পূর্ব ও পশ্চিম—চারপাশের সঠিক মাপ দিন।');
+                return;
+            }
+            renderMeasureResult(((n + s) / 2) * ((e + w) / 2));
+
+        } else if (activeMode === 'triangle') {
+            const a = readSideFt('tri_a');
+            const b = readSideFt('tri_b');
+            const c = readSideFt('tri_c');
+
+            if (a <= 0 || b <= 0 || c <= 0) {
+                showMeasureError('দয়া করে ত্রিভুজের তিনটি বাহুরই সঠিক মাপ দিন।');
+                return;
+            }
+            const area = heron(a, b, c);
+            if (area === null) {
+                showMeasureError('ত্রিভুজের বাহুগুলোর মাপ সঠিক নয়! যেকোনো দুটি বাহুর যোগফল তৃতীয় বাহুর চেয়ে বড় হতে হবে।');
+                return;
+            }
+            renderMeasureResult(area);
+        }
+
+        // Smooth scroll to result card on mobile
+        if (lastSqFt !== null) {
+            resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    });
+
+    // Reset Button
+    document.getElementById('btnReset').addEventListener('click', () => {
+        document.querySelectorAll(`#inputs-${activeMode} input`).forEach(i => i.value = '');
+        hideMeasureError();
+        resultCard.classList.remove('show');
+        lastSqFt = null;
+        showToast('সব ঘর খালি করা হয়েছে');
+    });
+
+    // Copy Result Button
+    document.getElementById('btnCopyResult').addEventListener('click', () => {
+        if (lastCopyText) copyToClipboard(lastCopyText);
+    });
+
+    // =========================================================
+    // 4. Save to History (localStorage)
+    // =========================================================
+    const saveModal = document.getElementById('saveModal');
+    const plotNameInput = document.getElementById('plotNameInput');
+
+    function getHistory() {
+        try {
+            return JSON.parse(localStorage.getItem(STORAGE_HISTORY_KEY)) || [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function saveHistory(list) {
+        localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(list));
+    }
+
+    document.getElementById('btnOpenSaveModal').addEventListener('click', () => {
+        if (lastSqFt === null) return;
+        plotNameInput.value = '';
+        saveModal.classList.add('open');
+        setTimeout(() => plotNameInput.focus(), 100);
+    });
+
+    document.getElementById('btnCancelSave').addEventListener('click', () => {
+        saveModal.classList.remove('open');
+    });
+
+    saveModal.addEventListener('click', e => {
+        if (e.target === saveModal) saveModal.classList.remove('open');
+    });
+
+    document.getElementById('btnConfirmSave').addEventListener('click', () => {
+        if (lastSqFt === null) return;
+        const name = plotNameInput.value.trim() || 'নামহীন জমি';
+        const decimal = lastSqFt / SQFT_PER_DECIMAL;
+        const kgk = computeKGK(decimal, kaniRule);
+
+        const now = new Date();
+        const dateStr = toBn(
+            `${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()} • ${now.getHours() % 12 || 12}:${String(now.getMinutes()).padStart(2, '0')} ${now.getHours() >= 12 ? 'PM' : 'AM'}`
+        );
+
+        const record = {
+            id: Date.now(),
+            name: name,
+            date: dateStr,
+            sqFt: lastSqFt,
+            decimal: decimal,
+            kaniRule: kaniRule,
+            kgkText: kgk.text,
+            summary: `${name}\n${lastCopyText}`
+        };
+
+        const list = getHistory();
+        list.unshift(record);
+        saveHistory(list);
+
+        saveModal.classList.remove('open');
+        showToast('হিস্ট্রিতে সেভ হয়েছে!');
+    });
+
+    function renderHistory() {
+        const container = document.getElementById('historyContainer');
+        const list = getHistory();
+        document.getElementById('historyCountBadge').textContent = `${toBn(list.length)} টি`;
+
+        if (!list.length) {
+            container.innerHTML = `
+                <div class="card empty-state">
+                    <div class="empty-icon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                    </div>
+                    <div style="font-size:15px; font-weight:700; color:var(--text-primary); margin-bottom:4px;">কোনো সেভ করা হিসাব নেই</div>
+                    <div style="font-size:13px;">জমি মেপে "সেভ করুন" বাটনে চাপ দিলে এখানে জমা থাকবে।</div>
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = list.map(item => `
+            <div class="history-card" data-id="${item.id}">
+                <div class="history-top">
+                    <div>
+                        <h3 class="history-name"></h3>
+                        <div class="history-date">${item.date}</div>
+                    </div>
+                    <span class="history-pill">${fmtBn(item.kaniRule, 2)} শতক = ১ কানি</span>
+                </div>
+                <div class="history-main">${item.kgkText}</div>
+                <div class="history-meta">${fmtBn(item.decimal, 2)} শতাংশ • ${fmtBn(item.sqFt, 2)} বর্গফুট</div>
+                <div class="history-actions">
+                    <button type="button" class="btn-mini btn-hist-copy" data-id="${item.id}">কপি করুন</button>
+                    <button type="button" class="btn-mini danger btn-hist-del" data-id="${item.id}">মুছুন</button>
+                </div>
+            </div>
+        `).join('');
+
+        // Safely set user-provided plot names via textContent
+        list.forEach(item => {
+            const card = container.querySelector(`.history-card[data-id="${item.id}"]`);
+            if (card) card.querySelector('.history-name').textContent = item.name;
+        });
+
+        // Attach Copy & Delete handlers
+        container.querySelectorAll('.btn-hist-copy').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const item = list.find(x => x.id === Number(btn.dataset.id));
+                if (item) copyToClipboard(item.summary);
+            });
+        });
+
+        container.querySelectorAll('.btn-hist-del').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const updated = list.filter(x => x.id !== Number(btn.dataset.id));
+                saveHistory(updated);
+                renderHistory();
+                showToast('হিসাবটি মুছে ফেলা হয়েছে');
+            });
+        });
+    }
+
+    // =========================================================
+    // 5. Tab 2: Instant Live Converter
+    // =========================================================
+    const convInputVal = document.getElementById('convInputVal');
+    const convInputUnit = document.getElementById('convInputUnit');
+
+    function runConverter() {
+        const val = parseFloat(convInputVal.value);
+        if (!isFinite(val) || val <= 0) {
+            document.getElementById('convOutKGK').textContent = '০ কানি ০ গন্ডা ০ কড়া';
+            document.getElementById('convOutDecimal').textContent = '০';
+            document.getElementById('convOutKani').textContent = '০';
+            document.getElementById('convOutGonda').textContent = '০';
+            document.getElementById('convOutSqFt').textContent = '০';
+            document.getElementById('convOutSqM').textContent = '০';
+            document.getElementById('convOutKatha').textContent = '০';
+            document.getElementById('convOutBigha').textContent = '০';
+            document.getElementById('convOutAcre').textContent = '০';
+            return;
+        }
+
+        const unit = convInputUnit.value;
+        let sqFt = 0;
+
+        switch (unit) {
+            case 'sqm':     sqFt = val * SQFT_PER_SQM; break;
+            case 'sqft':    sqFt = val; break;
+            case 'decimal': sqFt = val * SQFT_PER_DECIMAL; break;
+            case 'kani':    sqFt = val * kaniRule * SQFT_PER_DECIMAL; break;
+            case 'gonda':   sqFt = val * (kaniRule / 20) * SQFT_PER_DECIMAL; break;
+            case 'katha':   sqFt = val * DECIMAL_PER_KATHA * SQFT_PER_DECIMAL; break;
+            case 'bigha':   sqFt = val * DECIMAL_PER_BIGHA * SQFT_PER_DECIMAL; break;
+            case 'acre':    sqFt = val * DECIMAL_PER_ACRE * SQFT_PER_DECIMAL; break;
+        }
+
+        const decimal = sqFt / SQFT_PER_DECIMAL;
+        const kgk = computeKGK(decimal, kaniRule);
+
+        document.getElementById('convOutKGK').textContent = kgk.text;
+        document.getElementById('convOutDecimal').textContent = fmtBn(decimal, 2);
+        document.getElementById('convOutKani').textContent = fmtBn(kgk.totalKani, 3);
+        document.getElementById('convOutGonda').textContent = fmtBn(kgk.totalGonda, 2);
+        document.getElementById('convOutSqFt').textContent = fmtBn(sqFt, 2);
+        document.getElementById('convOutSqM').textContent = fmtBn(sqFt / SQFT_PER_SQM, 2);
+        document.getElementById('convOutKatha').textContent = fmtBn(decimal / DECIMAL_PER_KATHA, 2);
+        document.getElementById('convOutBigha').textContent = fmtBn(decimal / DECIMAL_PER_BIGHA, 3);
+        document.getElementById('convOutAcre').textContent = fmtBn(decimal / DECIMAL_PER_ACRE, 4);
+    }
+
+    convInputVal.addEventListener('input', runConverter);
+    convInputUnit.addEventListener('change', runConverter);
+
+    // Initialize App UI
+    updateAllRuleUI();
+})();
+</script>
+</body>
+</html>
